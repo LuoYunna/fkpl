@@ -1,0 +1,254 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>方块牌旅</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="authPage" class="auth-page">
+    <section class="brand-panel">
+      <p class="eyebrow">◆ Card Adventure</p>
+      <h1>方块牌旅</h1>
+      <p class="tagline">用一手方块牌，踏上未知的冒险。</p>
+    </section>
+
+    <section class="auth-card" aria-label="登录和注册">
+      <div class="tab-row">
+        <button id="loginTab" class="tab active" type="button">登录</button>
+        <button id="registerTab" class="tab" type="button">注册</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <label>
+          <span>用户名</span>
+          <input id="usernameInput" type="text" name="username" placeholder="输入你的冒险者名" autocomplete="username">
+        </label>
+
+        <label>
+          <span>密码</span>
+          <input id="passwordInput" type="password" name="password" placeholder="输入密码" autocomplete="current-password">
+        </label>
+
+        <button id="submitButton" class="primary-button" type="submit">进入旅程</button>
+      </form>
+
+      <p id="message" class="message" aria-live="polite"></p>
+      <p class="hint">不需要手机号或邮箱，只用用户名和密码。账号会保存在服务端 data 文件夹里。</p>
+    </section>
+  </main>
+
+  <main id="dashboardPage" class="dashboard-page hidden">
+    <header class="top-bar">
+      <div>
+        <p class="eyebrow">◆ Dashboard</p>
+        <h2>冒险仪表盘</h2>
+      </div>
+
+      <div class="top-actions">
+        <div class="gold-display">
+          <img class="gold-icon" src="像素金块.png" alt="金块">
+          <span id="topGoldCount">0</span>
+        </div>
+        <button id="inventoryButton" class="inventory-button" type="button" aria-label="打开背包">
+          <span class="inventory-icon">🎒</span>
+          <span>背包</span>
+        </button>
+        <button id="warehouseButton" class="warehouse-button" type="button" aria-label="打开仓库">
+          <span class="warehouse-icon">🏠</span>
+          <span>仓库</span>
+        </button>
+        <button id="profileButton" class="profile-button" type="button" aria-label="打开用户资料">
+          <span id="topAvatar" class="avatar">旅</span>
+          <span id="topUsername">冒险者</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="dashboard-grid">
+      <article class="dash-card featured-card">
+        <p class="card-kicker">当前旅程</p>
+        <h3>黑雾森林入口</h3>
+        <p>你的牌组还在沉睡。下一步，我们可以开始设计抽牌、战斗、事件和地图。</p>
+        <button id="startAdventureButton" class="primary-button" type="button">开始冒险</button>
+      </article>
+
+      <article class="dash-card character-card">
+        <h3>方块旅人</h3>
+    <div class="character-stage">
+        <div class="character" id="character">
+            <!-- 身体部件 -->
+            <div class="char-part char-head"></div>
+            <div class="char-part char-hand char-hand-left"></div>
+            <div class="char-part char-hand char-hand-right"></div>
+            <div class="char-part char-foot char-foot-left"></div>
+            <div class="char-part char-foot char-foot-right"></div>
+            <div class="char-part char-weapon"></div>
+        </div>
+    </div>
+    <!-- 状态按钮：分开棒球棍行走 / 手枪行走 -->
+    <div class="character-states">
+        <button class="state-btn" data-state="idle">闲置</button>
+        <button class="state-btn" data-state="hold">持棍闲置</button>
+        <button class="state-btn" data-state="walk">棍行走</button>
+        <button class="state-btn" data-state="attack">挥棍</button>
+        <button class="state-btn" data-state="gun">持枪闲置</button>
+        <button class="state-btn" data-state="gunwalk">枪行走</button>
+        <button class="state-btn" data-state="shoot">开枪</button>
+    </div>
+      </article>
+
+      <article class="dash-card">
+        <p class="card-kicker">提示</p>
+        <h3>点击右上角头像</h3>
+        <p>可以修改密码，也可以上传一张本地图片作为头像。</p>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="inventoryDialog" class="inventory-dialog">
+    <div class="inventory-content">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">◆ Inventory</p>
+          <h2>冒险者背包</h2>
+        </div>
+        <button id="closeInventoryButton" class="icon-button" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div class="inventory-info">
+        <span id="inventoryCount">0</span> / <span id="inventoryMax">20</span> 格
+      </div>
+
+      <div id="inventoryGrid" class="inventory-grid">
+        <!-- 物品格子会通过JS动态生成 -->
+      </div>
+
+      <div class="inventory-actions">
+        <button id="addTestItemButton" class="ghost-button" type="button">添加苹果</button>
+        <button id="moveToWarehouseButton" class="ghost-button" type="button">移到仓库</button>
+        <button id="clearInventoryButton" class="ghost-button" type="button">清空背包</button>
+      </div>
+
+      <p id="inventoryMessage" class="message" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <dialog id="warehouseDialog" class="warehouse-dialog">
+    <div class="warehouse-content">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">◆ Warehouse</p>
+          <h2>冒险者仓库</h2>
+        </div>
+        <button id="closeWarehouseButton" class="icon-button" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div class="warehouse-info">
+        <span id="warehouseCount">0</span> / <span id="warehouseMax">50</span> 格
+      </div>
+
+      <div id="warehouseGrid" class="warehouse-grid">
+        <!-- 物品格子会通过JS动态生成 -->
+      </div>
+
+      <div class="warehouse-actions">
+        <button id="moveToInventoryButton" class="ghost-button" type="button">移到背包</button>
+        <button id="addWarehouseItemButton" class="ghost-button" type="button">添加苹果</button>
+      </div>
+
+      <p id="warehouseMessage" class="message" aria-live="polite"></p>
+    </div>
+  </dialog>
+
+  <dialog id="profileDialog" class="profile-dialog">
+    <form id="profileForm" class="profile-form" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">◆ Profile</p>
+          <h2>编辑资料</h2>
+        </div>
+        <button id="closeProfileButton" class="icon-button" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div class="avatar-editor">
+        <span id="profileAvatar" class="avatar large">旅</span>
+        <label class="file-button">
+          <span>编辑头像</span>
+          <input id="avatarInput" type="file" accept="image/*">
+        </label>
+      </div>
+
+      <label>
+        <span>用户名</span>
+        <input id="profileUsername" type="text" disabled>
+      </label>
+
+      <label>
+        <span>当前密码</span>
+        <input id="currentPasswordInput" type="password" placeholder="输入当前密码">
+      </label>
+
+      <label>
+        <span>新密码</span>
+        <input id="newPasswordInput" type="password" placeholder="留空则不修改">
+      </label>
+
+      <button class="primary-button" type="submit">保存修改</button>
+      <button id="logoutButton" class="ghost-button" type="button">退出登录</button>
+      <p id="profileMessage" class="message" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <dialog id="mapDialog" class="map-dialog">
+    <div class="map-content">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">◆ World Map</p>
+          <h2>冒险地图</h2>
+        </div>
+        <button id="closeMapButton" class="icon-button" type="button" aria-label="关闭">×</button>
+      </div>
+
+      <div class="map-journey">
+        <div class="map-node unlocked" data-stage="0">
+          <div class="node-icon">⚔️</div>
+          <div class="node-name">战札营地</div>
+          <div class="node-stage">第 0 站</div>
+        </div>
+
+        <div class="path-line unlocked" data-path="0-1"></div>
+
+        <div class="map-node unlocked" data-stage="1">
+          <div class="node-icon">🌲</div>
+          <div class="node-name">黑雾森林</div>
+          <div class="node-stage">第 1 站</div>
+        </div>
+
+        <div class="path-line locked" data-path="1-2"></div>
+
+        <div class="map-node locked" data-stage="2">
+          <div class="node-icon">🌫️</div>
+          <div class="node-name">迷雾沼泽</div>
+          <div class="node-stage">第 2 站</div>
+        </div>
+
+        <div class="path-line locked" data-path="2-3"></div>
+
+        <div class="map-node locked" data-stage="3">
+          <div class="node-icon">🗼</div>
+          <div class="node-name">牌塔遗迹</div>
+          <div class="node-stage">第 3 站</div>
+        </div>
+      </div>
+
+      <p class="map-hint">点击已解锁的地点开始冒险～</p>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
